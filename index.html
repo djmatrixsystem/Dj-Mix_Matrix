@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DJ Matrix System</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; background: #020805; color: #b7ffc8;
+      font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      display: grid; place-items: center; overflow: hidden;
+    }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; opacity: .85; }
+    main {
+      position: relative; z-index: 1; width: min(90%, 700px); padding: 42px 26px;
+      text-align: center; border: 1px solid #16d65a; border-radius: 18px;
+      background: rgba(0, 12, 5, .88); box-shadow: 0 0 40px #00ff5540;
+    }
+    h1 { margin: 14px 0; color: #39ff78; font-size: clamp(2.1rem, 8vw, 3.8rem); text-shadow: 0 0 18px #00ff7b90; }
+    p { line-height: 1.7; }
+    .tag { color: #71ff9b; letter-spacing: .22em; text-transform: uppercase; font-size: .8rem; }
+    .status { margin-top: 24px; color: #39ff78; font:  .85rem monospace; letter-spacing: .08em; }
+    .cursor { display: inline-block; animation: blink 1s steps(2, start) infinite; }
+    @keyframes blink { to { visibility: hidden; } }
+  </style>
+</head>
+<body>
+  <canvas id="matrix" aria-hidden="true"></canvas>
+  <main>
+    <div class="tag">DJ MIX • SYSTEM ACCESS</div>
+    <h1>WELCOME TO THE MATRIX</h1>
+    <p>La connexion est établie.<br>Le système est en ligne.</p>
+    <div class="status">INITIALISATION TERMINÉE <span class="cursor">▌</span></div>
+  </main>
+  <script>
+    const canvas = document.getElementById('matrix');
+    const ctx = canvas.getContext('2d');
+    const chars = 'アカサタナハマヤラワ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const fontSize = 16;
+    let drops = [];
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const columns = Math.ceil(innerWidth / fontSize);
+      drops = Array.from({length: columns}, () => Math.random() * -innerHeight / fontSize);
+    }
+    function draw() {
+      ctx.fillStyle = 'rgba(0, 8, 3, 0.09)';
+      ctx.fillRect(0, 0, innerWidth, innerHeight);
+      ctx.font = fontSize + 'px monospace';
+      ctx.fillStyle = '#22e85b';
+      for (let i = 0; i < drops.length; i++) {
+        const ch = chars[Math.floor(Math.random() * chars.length)];
+        ctx.fillText(ch, i * fontSize, drops[i] * fontSize);
+        if (drops[i] * fontSize > innerHeight && Math.random() > 0.975) drops[i] = 0;
+        drops[i] += 1;
+      }
+      requestAnimationFrame(draw);
+    }
+    addEventListener('resize', resize);
+    resize(); draw();
+  </script>
+</body>
+</html>
